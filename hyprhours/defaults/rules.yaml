@@ -51,6 +51,8 @@ rules:
     class: app\.hey\.com__calendar|37signals\.com|basecamp\.com|fizzy\.do
   - category: comms         # HEY email (calendar is above), Zoom
     class: app\.hey\.com|zoom\.us|^zoom$
+  - category: comms         # messengers (desktop apps and web apps)
+    class: telegram|discord|vesktop|^signal$|whatsapp|messages\.google\.com|slack
   - category: personal      # Google Photos / Maps / Contacts web apps
     class: photos\.google\.com|maps\.google\.com|contacts\.google\.com
   - category: system        # files, passwords, downloads, Omarchy's floating TUIs (disk usage...)
@@ -80,8 +82,6 @@ rules:
   - category: distraction
     class: ^steam|^steam_app_|lutris|heroic   # Steam client + every Steam game, Lutris, Heroic
 
-  - category: comms
-    class: telegram|discord|vesktop|^signal$|whatsapp|messages\.google\.com|slack
   - category: comms
     title: whatsapp|telegram|discord|gmail|inbox|hey\.com
 

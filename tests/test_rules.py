@@ -19,8 +19,6 @@ def default_rules():
         ("chromium", "WhatsApp", "comms"),
         # web apps (omarchy-launch-webapp)
         ("chrome-youtube.com__-Default", "YouTube", "distraction"),
-        ("chrome-youtube.com__-Default", "YouTube", "distraction"),
-        ("chrome-x.com__-Default", "Home / X", "distraction"),
         ("chrome-x.com__-Default", "Home / X", "distraction"),
         ("chrome-web.whatsapp.com__-Default", "WhatsApp", "comms"),
         ("chrome-messages.google.com__web_conversations-Default", "Messages", "comms"),
@@ -34,6 +32,7 @@ def default_rules():
         ("code-oss", "main.py - project", "coding"),
         ("steam_app_123456", "Some Game", "distraction"),
         ("org.telegram.desktop", "Telegram", "comms"),
+        ("org.telegram.desktop", "Reddit links group", "comms"),  # class beats a distracting title
         # case-insensitive, None-safe
         ("ALACRITTY", None, "coding"),
         (None, None, UNCATEGORIZED),
