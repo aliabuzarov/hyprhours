@@ -1,0 +1,47 @@
+[project]
+name = "hyprhours"
+version = "0.1.0"
+description = "Screen time for Hyprland: local, private, event-driven activity tracking with a Waybar icon, TUI and web dashboard"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+keywords = ["hyprland", "waybar", "screen-time", "time-tracking", "wayland", "omarchy", "productivity"]
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Desktop Environment",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "dbus-next>=0.2.3",
+    "fastapi>=0.168.0",
+    "jinja2>=3.1.6",
+    "pyyaml>=6.0.4",
+    "textual>=8.2.8",
+    "typer>=0.15",
+    "uvicorn>=0.57.0",
+]
+
+[project.urls]
+Repository = "https://github.com/aliabuzarov/hyprhours"
+Issues = "https://github.com/aliabuzarov/hyprhours/issues"
+
+[project.scripts]
+hyprhours = "hyprhours:main"
+hrs = "hyprhours:main"
+
+[build-system]
+requires = ["uv_build>=0.8,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "hyprhours"
+module-root = ""
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "pytest>=9.2.0",
+]

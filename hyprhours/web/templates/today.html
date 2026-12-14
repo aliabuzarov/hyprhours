@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Today</h1>
+<p class="sub">{{ data.total | dur }} active</p>
+
+{% if not data.blocks %}
+  <div class="panel empty">No activity recorded today yet.</div>
+{% else %}
+<div class="panel">
+  <h2>Timeline</h2>
+  <div class="timeline">
+    {% for b in data.blocks %}
+      <div class="block" style="left: {{ '%.3f' % b.left }}%; width: {{ '%.3f' % b.width }}%; background: {{ colors[b.category] }}" title="{{ b.label }}"></div>
+    {% endfor %}
+  </div>
+  <div class="hours">
+    {% for h in data.hours %}<span style="left: {{ '%.3f' % h.left }}%">{{ h.label }}</span>{% endfor %}
+  </div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2>Categories</h2>
+    <div class="donut-wrap">
+      <canvas id="donut" width="180" height="180"></canvas>
+      <div class="legend">
+        {% for c in data.categories %}
+          <div><span><span class="dot" style="background: {{ colors[c.name] }}"></span>{{ c.name }}</span>
+               <span>{{ c.seconds | dur }} <span class="dim">{{ '%d' % (c.share * 100) }}%</span></span></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Top apps</h2>
+    <table>
+      {% macro split(a) %}<div class="split">({% for c in a.split %}<span style="color: {{ colors[c.category] }}">{{ c.category }}</span>{% if a.split | length > 1 %} {{ c.seconds | dur }}{% endif %}{% if not loop.last %} · {% endif %}{% endfor %})</div>{% endmacro %}
+      {% for a in data.top_apps %}
+        <tr><td class="app"><span class="dot" style="background: {{ colors[a.category] }}"></span>{{ a.label }}{{ split(a) }}</td>
+            <td class="num">{{ a.seconds | dur }}</td></tr>
+        {% for site in a.children %}
+          <tr class="site"><td class="app" title="{{ site.label }}"><span class="dim">{{ a.label }} ›</span> {{ site.label.split(" › ", 1)[1] }}{{ split(site) }}</td>
+              <td class="num">{{ site.seconds | dur }}</td></tr>
+        {% endfor %}
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 16px">
+  <h2>Top titles</h2>
+  <table>
+    {% for t in data.top_titles %}
+      <tr><td class="trunc" title="{{ t.title or '' }}"><span class="dot" style="background: {{ colors[t.category] }}"></span>{{ t.title or "(no title)" }}</td>
+          <td class="dim">{{ t.app or "—" }}</td><td class="num">{{ t.seconds | dur }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if data.blocks %}
+<script src="/static/chart.umd.min.js"></script>
+<script>
+  const { data, colors } = JSON.parse(document.getElementById("page-data").textContent);
+  const css = getComputedStyle(document.documentElement);
+  new Chart(document.getElementById("donut"), {
+    type: "doughnut",
+    data: {
+      labels: data.categories.map(c => c.name),
+      datasets: [{
+        data: data.categories.map(c => Math.round(c.seconds / 60)),
+        backgroundColor: data.categories.map(c => colors[c.name]),
+        borderColor: css.getPropertyValue("--bg").trim(),
+        borderWidth: 2,
+      }],
+    },
+    options: {
+      cutout: "65%",
+      animation: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} min` } } },
+    },
+  });
+</script>
+{% endif %}
+{% endblock %}

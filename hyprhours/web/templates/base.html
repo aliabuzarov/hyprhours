@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hyprhours · {{ page | capitalize }}</title>
+  <style>
+    :root {
+      --bg: {{ theme.background }};
+      --fg: {{ theme.foreground }};
+      --surface: {{ theme.surface }};
+      --accent: {{ theme.accent }};
+    }
+  </style>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav>
+    <span class="brand">hyprhours</span>
+    <a href="/" {% if page == "today" %}class="active"{% endif %}>Today</a>
+    <a href="/week" {% if page == "week" %}class="active"{% endif %}>Week</a>
+    <a href="/heatmap" {% if page == "heatmap" %}class="active"{% endif %}>Heatmap</a>
+    <a href="/rules" {% if page == "rules" %}class="active"{% endif %}>Rules</a>
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <script id="page-data" type="application/json">{{ data_json | safe }}</script>
+  <script>
+    // Fresh data when you come back to the window (and the request keeps the server alive while used).
+    const loadedAt = Date.now();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && Date.now() - loadedAt > 60000) location.reload();
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

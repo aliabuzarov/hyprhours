@@ -1,0 +1,29 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Tracker data and anything personal: never commit
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.bak
+*.bak-*
+*.bak.*
+rules.local.yaml
+settings.toml
+
+# Personal notes for AI coding assistants (the public CLAUDE.md is the contributor guide)
+CLAUDE.local.md
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

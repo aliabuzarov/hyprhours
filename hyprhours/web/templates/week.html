@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Last 7 days</h1>
+<p class="sub">{{ data.total | dur }} active · {{ (data.total / 7) | dur }} per day on average</p>
+
+{% if not data.categories %}
+  <div class="panel empty">No activity recorded in the last 7 days.</div>
+{% else %}
+<div class="panel">
+  <canvas id="week" height="110"></canvas>
+</div>
+
+<div class="panel">
+  <table>
+    <tr><th>Day</th>
+      {% for c in data.categories %}<th class="num"><span class="dot" style="background: {{ colors[c] }}"></span>{{ c }}</th>{% endfor %}
+      <th class="num">Total</th></tr>
+    {% for d in data.days %}
+      <tr><td>{{ d.label }}</td>
+        {% for c in data.categories %}<td class="num {% if not d.per_cat.get(c) %}dim{% endif %}">{{ d.per_cat[c] | dur if d.per_cat.get(c) else "·" }}</td>{% endfor %}
+        <td class="num"><b>{{ d.total | dur if d.total else "·" }}</b></td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if data.categories %}
+<script src="/static/chart.umd.min.js"></script>
+<script>
+  const { data, colors } = JSON.parse(document.getElementById("page-data").textContent);
+  const css = getComputedStyle(document.documentElement);
+  Chart.defaults.color = css.getPropertyValue("--muted").trim();
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  const grid = { color: css.getPropertyValue("--line").trim() };
+  new Chart(document.getElementById("week"), {
+    type: "bar",
+    data: {
+      labels: data.days.map(d => d.label),
+      datasets: data.categories.map(c => ({
+        label: c,
+        data: data.days.map(d => +((d.per_cat[c] || 0) / 3600).toFixed(2)),
+        backgroundColor: colors[c],
+        borderRadius: 3,
+      })),
+    },
+    options: {
+      animation: false,
+      scales: {
+        x: { stacked: true, grid: { display: false } },
+        y: { stacked: true, grid, title: { display: true, text: "hours" } },
+      },
+      plugins: {
+        legend: { position: "bottom", labels: { boxWidth: 10, boxHeight: 10 } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${Math.round(ctx.raw * 60)} min` } },
+      },
+    },
+  });
+</script>
+{% endif %}
+{% endblock %}

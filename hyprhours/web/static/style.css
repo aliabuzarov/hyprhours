@@ -1,0 +1,90 @@
+/* Colors come from the Omarchy theme (see base.html :root); everything else derives from them. */
+:root {
+  --muted: color-mix(in srgb, var(--fg) 55%, var(--bg));
+  --line: color-mix(in srgb, var(--fg) 12%, var(--bg));
+  --panel: color-mix(in srgb, var(--surface) 45%, var(--bg));
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.5 "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace, monospace;
+}
+
+nav {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line);
+}
+nav .brand { color: var(--accent); font-weight: 700; margin-right: 16px; }
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+nav a:hover { color: var(--fg); }
+nav a.active { color: var(--fg); background: var(--surface); }
+
+main { padding: 20px; max-width: 1100px; margin: 0 auto; }
+
+h1 { font-size: 20px; margin: 0 0 4px; font-weight: 700; }
+h2 { font-size: 13px; margin: 0 0 10px; color: var(--muted); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; }
+.sub { color: var(--muted); margin: 0 0 20px; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.grid .panel { margin-bottom: 0; }
+
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; color: var(--muted); font-weight: 400; padding: 0 8px 6px 0; }
+td { padding: 4px 8px 4px 0; border-top: 1px solid var(--line); vertical-align: top; }
+td.num, th.num { text-align: right; white-space: nowrap; padding-right: 0; }
+td.trunc { max-width: 0; width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+td.dim, .dim { color: var(--muted); }
+code { color: var(--fg); background: var(--surface); padding: 1px 5px; border-radius: 4px; font-variant-ligatures: none; }  /* show regexes literally (no |- → ├─) */
+
+.empty { color: var(--muted); padding: 24px 0; text-align: center; }
+
+/* Today: timeline */
+.timeline { position: relative; height: 28px; background: var(--bg); border-radius: 6px; overflow: hidden; }
+.timeline .block { position: absolute; top: 0; bottom: 0; }
+.hours { position: relative; height: 18px; margin-top: 4px; color: var(--muted); font-size: 11px; }
+.hours span { position: absolute; transform: translateX(-50%); }
+
+.donut-wrap { display: flex; gap: 20px; align-items: center; }
+.donut-wrap canvas { max-width: 180px; max-height: 180px; }
+.legend { flex: 1; }
+.legend div { display: flex; justify-content: space-between; padding: 3px 0; }
+
+/* Heatmap */
+.heat { border-collapse: separate; border-spacing: 3px; table-layout: fixed; }  /* 24 equal hour columns */
+.heat td { border: 0; padding: 0; height: 22px; border-radius: 3px; }
+.heat td.cell { background: color-mix(in srgb, var(--accent) calc(var(--level) * 100%), var(--line)); }
+.heat th { font-size: 11px; padding: 0; text-align: center; }
+.heat th.day { text-align: right; padding-right: 6px; width: 44px; }
+
+/* Rules: long regexes wrap inside the panel; category stays on one line */
+.rules code { word-break: break-all; }
+.rules td.cat { white-space: nowrap; }
+
+/* Top apps: category split + browser sites nested under the browser */
+td.app { width: 100%; overflow-wrap: anywhere; }
+td.app .split { color: var(--muted); font-size: 11px; margin: 1px 0 0 16px; }
+tr.site td { border-top: 0; padding-top: 0; }
+tr.site td.app { padding-left: 16px; }
+tr.site td.app .split { margin-left: 0; }

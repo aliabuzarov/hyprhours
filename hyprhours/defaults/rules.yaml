@@ -1,0 +1,89 @@
+# hyprhours categories — copied to ~/.config/hyprhours/rules.yaml on first use; edit that one.
+#
+# Rules are checked top to bottom; the FIRST match wins. Each rule has a `category` and
+# optionally `class` and/or `title`: case-insensitive regexes searched in the window class /
+# (normalized) title. If both are given, both must match. Nothing matched -> "uncategorized".
+# Categories are applied when you look at the data, so editing this file re-classifies history.
+#
+# Find classes with `hyprctl clients` and unmatched items with `hyprhours uncategorized`.
+# Web apps (omarchy-launch-webapp) have classes like `chrome-web.whatsapp.com__-Default`
+# (`chrome-<host>__<path>-<Chromium profile>`), so match on the host part.
+
+# Never store window titles for these classes (regexes, as above). Applies to new data only;
+# picked up by the running daemon automatically.
+redact_titles_for:
+  - 1password
+  - bitwarden
+  - ^signal$
+
+rules:
+  # never counted anywhere: hyprhours' own dashboards (`hyprhours dash` window, `hyprhours web` page)
+  - category: ignore
+    class: ^hyprhours$
+  - category: ignore
+    title: ^hyprhours ·
+  - category: ignore          # the moment between tabs
+    title: ^New Tab$
+
+  # study first, so a lecture on YouTube counts as study
+  - category: study
+    class: evince|okular|zathura|sioyek|papers|xreader|monkeytype\.com
+  - category: study
+    title: \.pdf\b|calculus|lecture|linear algebra|homework|assignment|exam\b|monkeytype
+
+  # Omarchy's system TUIs (Wi-Fi, Bluetooth, audio, monitor, the update terminal) and music,
+  # before the coding-apps rule below, which matches every other org.omarchy.* window (lazydocker...)
+  - category: system
+    class: ^org\.omarchy\.(btop|impala|bluetui|wiremix|terminal)$
+  - category: music
+    class: ^spotify$|^org\.omarchy\.cliamp$
+
+  # editors/terminals before the title-based rules: a terminal running `yt-dlp youtube...` is still coding
+  - category: coding
+    class: ^code|vscodium|cursor|zed|jetbrains|nvim|neovide|alacritty|kitty|foot|ghostty|wezterm|org\.omarchy\.
+
+  # main apps by class, before the title-based rules (an Obsidian note "YouTube ideas" is writing)
+  - category: writing       # notes & documents
+    class: obsidian|^typora$|libreoffice
+  - category: creative      # design, video editing, recording
+    class: figma\.com|kdenlive|obsproject|^obs$|pinta|gimp|inkscape|blender
+  - category: planning      # calendar, projects, todos (HEY Calendar, Basecamp, Fizzy)
+    class: app\.hey\.com__calendar|37signals\.com|basecamp\.com|fizzy\.do
+  - category: comms         # HEY email (calendar is above), Zoom
+    class: app\.hey\.com|zoom\.us|^zoom$
+  - category: personal      # Google Photos / Maps / Contacts web apps
+    class: photos\.google\.com|maps\.google\.com|contacts\.google\.com
+  - category: system        # files, passwords, downloads, Omarchy's floating TUIs (disk usage...)
+    class: nautilus|1password|bitwarden|^fdm$|freedownloadmanager|^TUI\.float$
+
+  - category: system
+    title: speedtest|speed test|ookla|fast\.com
+
+  # AI assistants & dev sites, matched on the tab's *site part* ("... - Claude", "GitHub - ...",
+  # "... · GitHub") and before distraction, so "YouTube API question - Claude" is still coding
+  # (and "Claude Monet - Wikipedia" is not)
+  - category: coding
+    title: (^|\s[-–—|·]\s)(claude|chatgpt|grok|github|stack overflow)$|^(chatgpt|github)\s[-–—|·]\s
+  - category: coding
+    class: chatgpt\.com|claude\.ai|grok\.com|github\.com|stackoverflow\.com  # their web apps
+
+  # documents and designs opened as browser tabs, by the tab's site part
+  - category: writing
+    title: \s[-–—|]\s(google docs|google sheets|google slides)$
+  - category: creative
+    title: \s[-–—|]\sfigma$
+
+  - category: distraction
+    class: youtube\.com|instagram\.com|reddit\.com|tiktok\.com|-x\.com|twitter\.com|netflix\.com
+  - category: distraction
+    title: youtube|instagram|reddit|tiktok|netflix|twitter|(?-i:/ X$|^X$)  # (?-i:...) = case-sensitive
+  - category: distraction
+    class: ^steam|^steam_app_|lutris|heroic   # Steam client + every Steam game, Lutris, Heroic
+
+  - category: comms
+    class: telegram|discord|vesktop|^signal$|whatsapp|messages\.google\.com|slack
+  - category: comms
+    title: whatsapp|telegram|discord|gmail|inbox|hey\.com
+
+  - category: coding
+    title: github|gitlab|stack overflow|localhost|127\.0\.0\.1

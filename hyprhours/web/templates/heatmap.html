@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Heatmap</h1>
+<p class="sub">Active time per hour and weekday, last {{ data.weeks }} weeks</p>
+
+<div class="panel">
+  <table class="heat">
+    <tr><th class="day"></th>{% for h in range(24) %}<th>{{ '%02d' % h if h % 3 == 0 else '' }}</th>{% endfor %}</tr>
+    {% for row in data.rows %}
+      <tr><th class="day">{{ row.day }}</th>
+        {% for c in row.cells %}
+          <td class="cell" style="--level: {{ '%.3f' % c.level }}" title="{{ row.day }} {{ '%02d' % loop.index0 }}:00 — {{ c.minutes }} min"></td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

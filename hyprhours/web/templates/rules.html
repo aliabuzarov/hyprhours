@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Rules</h1>
+<p class="sub">Edit <code>{{ data.path }}</code> — first match wins; changes re-categorize all history.</p>
+
+<div class="panel">
+  <h2>Rules (in order)</h2>
+  <table class="rules">
+    <tr><th>#</th><th>Category</th><th>Class regex</th><th>Title regex</th></tr>
+    {% for r in data.rules %}
+      <tr><td class="dim">{{ loop.index }}</td>
+          <td class="cat"><span class="dot" style="background: {{ colors[r.category] }}"></span>{{ r.category }}</td>
+          <td>{% if r.class %}<code>{{ r.class }}</code>{% else %}<span class="dim">any</span>{% endif %}</td>
+          <td>{% if r.title %}<code>{{ r.title }}</code>{% else %}<span class="dim">any</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  {% if data.redact %}
+    <p class="dim" style="margin: 12px 0 0">Titles never stored for: {% for p in data.redact %}<code>{{ p }}</code> {% endfor %}</p>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>Uncategorized — last {{ data.days }} days</h2>
+  {% if data.uncategorized %}
+  <table>
+    <tr><th>Class</th><th>Title</th><th class="num">Time</th></tr>
+    {% for u in data.uncategorized %}
+      <tr><td><code>{{ u.app or "—" }}</code></td><td class="trunc" title="{{ u.title or '' }}">{{ u.title or "(no title)" }}</td>
+          <td class="num">{{ u.seconds | dur }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <div class="empty">Everything is categorized.</div>
+  {% endif %}
+</div>
+{% endblock %}
